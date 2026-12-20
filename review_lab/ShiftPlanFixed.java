@@ -17,15 +17,16 @@ public class ShiftPlanFixed {
         brigades.add(new Brigade("Сидоров", 4.5, false));
         brigades.add(new Brigade("Козлов", 8.0, true));
 
-        // Корректный сценарий: подходящих бригад 2, просим 2
         String result = make(brigades, 2);
         check(result.equals("Петров; Козлов; "), "состав наряда сохранён");
         check(brigades.size() == 4, "входной список не изменён");
 
-        // Проверки некорректных входных данных
         checkThrows(() -> make(null, 1), "null-список отклонён");
         checkThrows(() -> make(brigades, -1), "отрицательное need отклонено");
         checkThrows(() -> make(brigades, 3), "need больше доступных бригад отклонён");
+        checkThrows(() -> new Brigade("", 1.0, true), "пустая фамилия отклонена");
+        checkThrows(() -> new Brigade("Тест", Double.NaN, true), "NaN часы отклонены");
+        checkThrows(() -> new Brigade("Тест", Double.POSITIVE_INFINITY, true), "бесконечные часы отклонены");
         checkThrows(() -> make(List.of(new Brigade("Тест", -1.0, true)), 1), "отрицательные часы отклонены");
 
         System.out.println("Готово. Журнал: " + logMessage("наряд сформирован"));
@@ -43,9 +44,6 @@ public class ShiftPlanFixed {
         for (Brigade brigade : brigades) {
             if (brigade == null) {
                 throw new IllegalArgumentException("Элемент списка бригад не может быть null");
-            }
-            if (brigade.hoursPerShift < 0) {
-                throw new IllegalArgumentException("Часы смены не могут быть отрицательными: " + brigade.lastName);
             }
             if (!brigade.admitted || brigade.hoursPerShift > MAX_HOURS_PER_SHIFT) {
                 continue;
@@ -102,6 +100,12 @@ class Brigade {
     final boolean admitted;
 
     Brigade(String lastName, double hoursPerShift, boolean admitted) {
+        if (lastName == null || lastName.isBlank()) {
+            throw new IllegalArgumentException("Фамилия не может быть пустой");
+        }
+        if (!Double.isFinite(hoursPerShift) || hoursPerShift < 0) {
+            throw new IllegalArgumentException("Часы смены должны быть конечным неотрицательным числом");
+        }
         this.lastName = lastName;
         this.hoursPerShift = hoursPerShift;
         this.admitted = admitted;
