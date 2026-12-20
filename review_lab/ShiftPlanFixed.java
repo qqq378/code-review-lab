@@ -1,5 +1,6 @@
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -33,11 +34,18 @@ public class ShiftPlanFixed {
     }
 
     public static String make(List<Brigade> brigades, int need) {
+        return make(brigades, need, Path.of("наряд.txt"));
+    }
+
+    public static String make(List<Brigade> brigades, int need, Path outputPath) {
         if (brigades == null) {
             throw new IllegalArgumentException("Список бригад не может быть null");
         }
         if (need < 0) {
             throw new IllegalArgumentException("Количество бригад не может быть отрицательным");
+        }
+        if (outputPath == null) {
+            throw new IllegalArgumentException("Путь к файлу не может быть null");
         }
 
         List<Brigade> eligible = new ArrayList<>();
@@ -61,13 +69,16 @@ public class ShiftPlanFixed {
             result.append(eligible.get(i).lastName).append("; ");
         }
 
-        try (FileWriter writer = new FileWriter("наряд.txt")) {
-            writer.write(result.toString());
-        } catch (IOException e) {
-            throw new IllegalStateException("Не удалось записать наряд в файл", e);
-        }
-
+        writePlan(outputPath, result.toString());
         return result.toString();
+    }
+
+    private static void writePlan(Path outputPath, String content) {
+        try (FileWriter writer = new FileWriter(outputPath.toFile())) {
+            writer.write(content);
+        } catch (IOException e) {
+            throw new IllegalStateException("Не удалось записать наряд в файл " + outputPath, e);
+        }
     }
 
     private static String logMessage(String text) {
