@@ -99,8 +99,13 @@ public class ShiftPlanFixed {
             action.run();
             System.out.println("[FAIL] " + message);
             throw new AssertionError("Ожидалось исключение: " + message);
-        } catch (IllegalArgumentException expected) {
-            System.out.println("[OK] " + message);
+        } catch (RuntimeException expected) {
+            if (expected instanceof IllegalArgumentException) {
+                System.out.println("[OK] " + message);
+            } else {
+                System.out.println("[FAIL] " + message + " — неожиданное исключение: " + expected);
+                throw new AssertionError("Неожиданное исключение: " + expected, expected);
+            }
         }
     }
 }
