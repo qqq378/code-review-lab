@@ -21,6 +21,7 @@ public class ShiftPlanFixed {
         String result = make(brigades, 2);
         check(result.equals("Петров; Козлов; "), "состав наряда сохранён");
         check(brigades.size() == 4, "входной список не изменён");
+        check(make(brigades, 0, Path.of("наряд_zero.txt")).isEmpty(), "need=0 возвращает пустую строку");
 
         checkThrows(() -> make(null, 1), "null-список отклонён");
         checkThrows(() -> make(brigades, -1), "отрицательное need отклонено");
